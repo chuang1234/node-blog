@@ -186,6 +186,7 @@ export default {
     reportPlaceholder: '请简要说明举报原因',
     reportSuccess: '举报已提交，我们会尽快处理',
     filterBySentiment: '按情感筛选',
+    mentionHint: '使用 @用户名 或 @昵称 可提醒对方',
   },
 
   ai: {

@@ -32,6 +32,24 @@ module.exports = {
     return db.queryOne('SELECT id FROM users WHERE username = ?', [username]);
   },
 
+  /**
+   * 按用户名或昵称批量解析 @提及
+   * @param {string[]} names 提及名称列表（@后面的部分）
+   * @returns {Promise<Record<string, number>>} { 名称: 用户ID }
+   */
+  async findByMentions(names = []) {
+    const map = {};
+    for (const name of names) {
+      // eslint-disable-next-line no-await-in-loop
+      const row = await db.queryOne(
+        'SELECT id FROM users WHERE username = ? OR nickname = ? LIMIT 1',
+        [name, name]
+      );
+      if (row) map[name] = row.id;
+    }
+    return map;
+  },
+
   findByEmail(email) {
     return db.queryOne('SELECT id FROM users WHERE email = ?', [email]);
   },

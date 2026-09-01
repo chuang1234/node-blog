@@ -188,6 +188,7 @@ const enUS: typeof zhCN = {
     reportPlaceholder: 'Briefly describe the issue',
     reportSuccess: 'Report submitted, we will review it shortly',
     filterBySentiment: 'Filter by sentiment',
+    mentionHint: 'Use @username or @nickname to mention someone',
   },
 
   ai: {
@@ -322,6 +323,7 @@ const enUS: typeof zhCN = {
       like_comment: 'liked your comment',
       favorite: 'bookmarked your post',
       follow: 'followed you',
+      mention: 'mentioned you',
     },
     articleLink: 'View post',
     goToArticle: 'Go to view',

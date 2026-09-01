@@ -3,6 +3,7 @@
  */
 const commentDao = require('../dao/comment.dao');
 const blogDao = require('../dao/blog.dao');
+const userDao = require('../dao/user.dao');
 const interactionDao = require('../dao/interaction.dao');
 const moderationService = require('./moderation.service');
 const notificationService = require('./notification.service');
@@ -15,8 +16,7 @@ const cache = require('../config/redis');
 
 // 互动（评论/点赞/收藏）后，需要同时失效「列表 / 热门 / 详情」三类缓存。
 // 否则列表缓存（60s）未失效，会让首页与详情显示的阅读/评论/点赞/收藏数长时间不一致。
-async function invalidateBlogCaches(blogId) {
-  await Promise.all([
+async function invalidateBlogCaches(blogId) {  await Promise.all([
     cache.delByPattern('blog:list:*'),
     cache.del('blog:hot'),
     cache.del(`blog:detail:${blogId}`),
@@ -122,6 +122,30 @@ module.exports = {
         targetType: 'comment',
         targetId: replyParent.id,
       });
+    }
+
+    // @提及通知：解析内容中的 @用户名/@昵称，向被提及者发提醒
+    // 去重：文章作者、自己、被回复者已通过其他通知覆盖，避免重复打扰
+    const MENTION_RE = /@([\u4e00-\u9fa5A-Za-z0-9_]{1,20})/g;
+    const mentionedNames = [...new Set([...finalContent.matchAll(MENTION_RE)].map((m) => m[1]))];
+    if (mentionedNames.length) {
+      const nameToId = await userDao.findByMentions(mentionedNames);
+      const notified = new Set([blog.userId, userId]);
+      if (replyParent) notified.add(replyParent.userId);
+      for (const name of mentionedNames) {
+        const targetId = nameToId[name];
+        if (!targetId || notified.has(targetId)) continue;
+        notified.add(targetId);
+        notificationService.notify({
+          userId: targetId,
+          type: 'mention',
+          actorId: userId,
+          blogId,
+          commentId: commentId,
+          targetType: 'comment',
+          targetId: commentId,
+        });
+      }
     }
 
     // 异步执行情感分析与自动回复，不阻塞用户提交

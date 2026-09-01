@@ -44,6 +44,20 @@ interface Props {
   blogId: number;
 }
 
+/** 将评论内容中的 @用户名/@昵称 高亮显示 */
+function renderMention(content: string) {
+  const parts = content.split(/(@[\u4e00-\u9fa5A-Za-z0-9_]{1,20})/g);
+  return parts.map((part, i) =>
+    /^@[\u4e00-\u9fa5A-Za-z0-9_]{1,20}$/.test(part) ? (
+      <span className="comment-item__mention" key={i}>
+        {part}
+      </span>
+    ) : (
+      <span key={i}>{part}</span>
+    )
+  );
+}
+
 export default function CommentSection({ blogId }: Props) {
   const { t } = useTranslation();
   const user = useAppSelector((s) => s.auth.user);
@@ -187,7 +201,7 @@ export default function CommentSection({ blogId }: Props) {
           </Tag>
           <span className="comment-item__time">{formatDate(c.createdAt)}</span>
         </div>
-        <div className="comment-item__content">{c.content}</div>
+        <div className="comment-item__content">{renderMention(c.content)}</div>
         <div className="comment-item__actions">
           <Button
             type="text"
@@ -310,6 +324,7 @@ export default function CommentSection({ blogId }: Props) {
             {user.nickname?.[0]}
           </Avatar>
           <div className="comment-section__editor-body">
+            <div className="comment-section__hint">{t('comment.mentionHint')}</div>
             <Input.TextArea
               autoSize={{ minRows: 2, maxRows: 5 }}
               value={input}

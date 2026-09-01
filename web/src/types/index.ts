@@ -375,7 +375,7 @@ export interface SensitiveWord {
 
 // ==================== 通知 ====================
 
-export type NotificationType = 'comment' | 'reply' | 'like_blog' | 'like_comment' | 'favorite' | 'follow';
+export type NotificationType = 'comment' | 'reply' | 'like_blog' | 'like_comment' | 'favorite' | 'follow' | 'mention';
 
 export interface Notification {
   id: number;
