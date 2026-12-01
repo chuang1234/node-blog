@@ -101,7 +101,7 @@ node-blog/
 │       ├── styles/         # Less 变量 + 全局样式
 │       ├── types/          # TS 类型
 │       └── utils/          # 请求封装 / 格式化
-└── docs/                   # 部署文档 / 数据库设计 / API 文档
+└── docs/                   # 部署文档 / Docker 操作指南 / 数据库设计 / API 文档
 ```
 
 ---
@@ -224,9 +224,17 @@ cp .env.example .env
 docker compose ps                  # 查看容器状态
 docker compose logs -f server      # 跟踪后端日志
 docker compose down                # 停止并移除容器（数据卷保留）
-docker compose up -d --build       # 代码更新后重新构建并启动
-docker compose restart web         # 仅重启前端（如改了 nginx.conf）
+docker compose up -d --build       # 整套代码更新后重新构建并启动
+
+# 单独操作前端(web) / 后端(server)，以 web 为例，server 同理
+docker compose start web           # 启动（不会自动拉起依赖，推荐改用下一条）
+docker compose up -d web           # 启动并按依赖自动拉起 server/db
+docker compose stop web            # 停止
+docker compose restart web         # 重启（改了挂载的 nginx.conf 用它即可生效）
+docker compose up -d --build web   # 代码变更后重新构建并启动（restart 不会更新镜像）
 ```
+
+> `start` 与 `up -d` 的区别、依赖顺序、单独停机影响等细节见 [Docker 操作指南](docs/Docker操作指南.md)。
 
 ### HTTPS 与备案（上公网必看）
 
@@ -274,6 +282,7 @@ cd server && npm test -- --offline
 ## 更多文档
 
 - [部署文档](docs/部署文档.md)
+- [Docker 操作指南](docs/Docker操作指南.md)
 - [数据库设计](docs/数据库设计.md)
 - [API 接口文档](docs/API文档.md)
 
